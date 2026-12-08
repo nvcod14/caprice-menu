@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caprice Cafe Menu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&family=Playfair+Display:ital,wght@0,700;1,500&display=swap">
+<style>
+/* VOICE: warm café, calm and inviting. IDEA: Caprice's own printed menu (green header, brown/green section bars) as a scrolling card list.
+   PICTURE: a steaming cup on a saucer in the hero.
+   COLOUR and TYPE: deep café green ground, roasted-brown accents, cream ink; Vazirmatn + Playfair Display for the name.
+   LAYOUT: hero, sticky category chips, one column of rectangular cards, side scroll rail, ☰ drawer top-right with a password-gated editor. */
+:root{color-scheme:dark;--g1:#0d362f;--g2:#145246;--g3:#2e8a70;--br:#6e4428;--br2:#3a2215;--cr:#f3e3c7;--mut:#b9cfc6;--line:rgba(243,227,199,.14);--gold:#d9b88a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px;scrollbar-width:none}html::-webkit-scrollbar{display:none}
+body{margin:0;background:var(--g1);color:var(--cr);font:16px/1.6 Vazirmatn,Tahoma,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--cr);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{min-height:100svh;display:grid;place-items:center;text-align:center;padding:40px 20px;background:radial-gradient(120% 80% at 50% 20%,#1d6b5a 0%,var(--g1) 60%),var(--g1)}
+.hero svg{width:min(260px,62vw);height:auto;display:block;margin:0 auto 18px}
+.hero h1{font:700 clamp(40px,11vw,76px)/1.05 "Playfair Display",Georgia,serif;margin:0;letter-spacing:.5px;direction:ltr}
+.hero h1 i{font-weight:500;color:var(--gold)}
+.hero p{margin:12px 0 0;color:var(--mut);font-size:17px}
+.go{margin-top:28px;display:inline-flex;align-items:center;gap:8px;background:var(--br);border-radius:999px;padding:12px 26px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.3);text-decoration:none;color:var(--cr)}
+.steam{animation:rise 3.2s ease-in-out infinite;opacity:0}
+.steam:nth-of-type(2){animation-delay:1s}.steam:nth-of-type(3){animation-delay:2s}
+.hero.still .steam{animation-play-state:paused}
+@keyframes rise{0%{opacity:0;transform:translateY(10px)}40%{opacity:.8}100%{opacity:0;transform:translateY(-18px)}}
+</style>
+<header class="hero" id="top">
+  <div>
+    <svg viewBox="0 0 260 230" aria-hidden="true">
+      <path class="steam" d="M100 70c-12-14 12-22 0-38" fill="none" stroke="#f3e3c7" stroke-width="5" stroke-linecap="round"/>
+      <path class="steam" d="M130 66c-12-14 12-22 0-40" fill="none" stroke="#f3e3c7" stroke-width="5" stroke-linecap="round"/>
+      <path class="steam" d="M160 70c-12-14 12-22 0-38" fill="none" stroke="#f3e3c7" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="130" cy="200" rx="118" ry="22" fill="#08241f"/>
+      <ellipse cx="130" cy="192" rx="112" ry="22" fill="#3a2215"/>
+      <ellipse cx="130" cy="188" rx="100" ry="17" fill="#6e4428"/>
+      <path d="M196 112c34-4 40 42 4 50" fill="none" stroke="#e9d3ad" stroke-width="13"/>
+      <path d="M52 92h156l-14 78c-3 14-14 22-28 22H94c-14 0-25-8-28-22z" fill="#f3e3c7"/>
+      <path d="M182 92h26l-14 78c-3 14-14 22-28 22h-10c14 0 24-8 27-22z" fill="#d6bd93"/>
+      <ellipse cx="130" cy="92" rx="78" ry="16" fill="#e9d3ad"/>
+      <ellipse cx="130" cy="93" rx="68" ry="12" fill="#5a3420"/>
+      <path d="M108 92c8-8 36-8 44 0-8 6-36 6-44 0z" fill="#c99a6b"/>
+      <path d="M78 118h104" stroke="#2e8a70" stroke-width="6"/>
+    </svg>
+    <h1>Caprice <i>Cafe</i></h1>
+    <p>منوی کافه کاپریس · قیمت‌ها به هزار تومان</p>
+    <a class="go" href="#menu">دیدن منو ↓</a>
+  </div>
+</header>
+
+<style>
+.burger{position:fixed;top:10px;right:10px;z-index:30;width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--br2);display:grid;place-content:center;gap:5px;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.burger i{display:block;width:20px;height:2px;border-radius:2px;background:var(--cr)}
+.chips{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:12px max(5vw,16px);padding-right:66px;background:var(--g1);border-bottom:1px solid var(--line);scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips a{flex:none;padding:8px 16px;border-radius:999px;background:var(--g2);color:var(--cr);text-decoration:none;font-size:14px;font-weight:500;white-space:nowrap;border:1px solid transparent}
+.chips a.on{background:var(--br);border-color:#a57048}
+</style>
+<button class="burger" id="burger" aria-label="منو و تنظیمات"><i></i><i></i><i></i></button>
+<nav class="chips" id="chips" aria-label="دسته‌بندی‌ها"></nav>
+
+<style>
+main{max-width:640px;margin:0 auto;padding:12px max(5vw,16px) 40px;padding-inline-end:max(5vw,30px)}
+.sec{padding-top:28px}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:10px 16px;border-radius:12px;background:var(--g3)}
+.sh.cold{background:var(--br)}
+.sh h2{margin:0;font-size:21px;font-weight:800}
+.sh span{font:italic 500 15px "Playfair Display",serif;color:var(--cr);opacity:.85;direction:ltr}
+.card{display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center;background:linear-gradient(135deg,var(--g2),#11483d);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.card.na{opacity:.5}
+.nm{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:700;background:var(--gold);color:var(--br2);border-radius:6px;padding:1px 8px}
+.ds{grid-column:1/2;color:var(--mut);font-size:14px}
+.pr{grid-row:1/3;grid-column:2;background:var(--br);border-radius:10px;padding:8px 12px;font-weight:800;white-space:nowrap;text-align:center;line-height:1.2;min-width:74px}
+.pr small{display:block;font-size:11px;font-weight:500;opacity:.8}
+.ed{grid-column:1/-1;display:none;gap:8px;margin-top:10px}
+.admin .ed{display:flex}
+.ed button,.add{border:1px solid var(--line);background:rgba(0,0,0,.2);border-radius:10px;padding:7px 14px;font-size:14px;min-height:40px}
+.add{display:none;width:100%;border-style:dashed;margin-bottom:8px;font-weight:700}
+.admin .add{display:block}
+.empty{color:var(--mut);font-size:14px;text-align:center;padding:10px}
+</style>
+<main id="menu"></main>
+
+<style>
+#rail{position:fixed;left:8px;top:18vh;height:64vh;width:14px;z-index:9;touch-action:none;cursor:pointer}
+#rail::before{content:"";position:absolute;left:5px;top:0;bottom:0;width:4px;border-radius:4px;background:rgba(243,227,199,.16)}
+#thumb{position:absolute;left:2px;width:10px;border-radius:8px;background:linear-gradient(#a8724b,var(--br));box-shadow:0 0 0 2px rgba(13,54,47,.8);top:0}
+.mk{position:absolute;left:4px;width:6px;height:6px;border-radius:50%;background:var(--cr);opacity:.55}
+#up{position:fixed;right:14px;bottom:16px;z-index:8;width:46px;height:46px;border-radius:50%;border:0;background:var(--br);box-shadow:0 6px 16px rgba(0,0,0,.35);font-size:20px;opacity:0;pointer-events:none;transition:opacity .25s}
+#up.on{opacity:1;pointer-events:auto}
+.admin #up{bottom:84px}
+.foot{text-align:center;color:var(--mut);font-size:13px;padding:22px 22px 30px;border-top:1px solid var(--line)}
+.admin .foot{padding-bottom:96px}
+</style>
+<div id="rail" aria-hidden="true"><div id="thumb"></div></div>
+<button id="up" aria-label="برگشت به بالا">↑</button>
+<footer class="foot">Caprice Cafe · همه‌ی قیمت‌ها به هزار تومان است</footer>
+
+<style>
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(5,20,17,.6);opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:41;width:min(320px,86vw);background:var(--g2);border-left:1px solid var(--line);padding:20px 18px;overflow-y:auto;transform:translateX(105%);transition:transform .28s}
+.drawer.on{transform:none}
+.drawer h3{margin:0 0 4px;font:700 26px "Playfair Display",serif;direction:ltr;text-align:right}
+.drawer .sub{color:var(--mut);font-size:14px;margin:0 0 16px}
+.drawer a,.drawer button.li{display:flex;justify-content:space-between;width:100%;padding:12px 14px;border-radius:10px;color:var(--cr);text-decoration:none;background:rgba(0,0,0,.15);border:0;margin-bottom:6px;font-size:15px;text-align:right}
+.drawer a small{color:var(--mut)}
+.drawer hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.drawer .li.lock{background:var(--br)}
+.x{position:absolute;top:12px;left:12px;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:18px}
+.modal{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:16px;background:rgba(5,20,17,.7)}
+.modal.on{display:grid}
+.box{width:min(440px,100%);max-height:92svh;overflow-y:auto;background:var(--g2);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.box h4{margin:0 0 14px;font-size:19px}
+.box label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+.box input[type=text],.box input[type=password],.box input[type=number],.box select,.box textarea{width:100%;font-size:16px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--g1)}
+.box textarea{min-height:150px;font-size:13px;direction:ltr;text-align:left}
+.chk{display:flex!important;align-items:center;gap:10px;color:var(--cr)!important;margin-top:14px!important}
+.chk input{width:20px;height:20px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.acts button{flex:1;min-height:46px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.2);font-weight:700;white-space:nowrap;padding:0 12px}
+.acts .pri{background:var(--br);border-color:#a57048}
+.acts .dng{background:#7a2b22;border-color:#a3473b}
+.sep{border:0;border-top:1px solid var(--line);margin:20px 0 4px}.h5{margin:12px 0 0;font-size:17px}
+.err{color:#ffb4a6;font-size:14px;min-height:22px;margin:8px 0 0}
+.hint{color:var(--mut);font-size:13px;margin:10px 0 0}
+.abar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:none;align-items:center;gap:8px;padding:10px max(4vw,12px);background:var(--br2);border-top:1px solid #a57048;box-shadow:0 -8px 20px rgba(0,0,0,.3)}
+.admin .abar{display:flex}
+.abar b{flex:1;font-size:14px}
+.abar button.hot{background:#2e8a70;border-color:#5bc4a2}.abar button:disabled{opacity:.6}
+.abar button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--br);padding:0 14px;font-weight:700;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:90px;z-index:60;transform:translate(-50%,20px);background:var(--cr);color:var(--br2);font-weight:700;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="منوی کناری">
+  <button class="x" id="dx" aria-label="بستن">✕</button>
+  <h3>Caprice Cafe</h3>
+  <p class="sub">دسته‌بندی‌ها</p>
+  <div id="dlinks"></div>
+  <hr>
+  <div id="dadmin"></div>
+</aside>
+
+<div class="modal" id="mLogin" role="dialog" aria-modal="true" aria-labelledby="lgT">
+  <form class="box" id="fLogin">
+    <h4 id="lgT">ورود به بخش ویرایش</h4>
+    <label for="pw">رمز عبور</label>
+    <input type="password" id="pw" autocomplete="current-password">
+    <p class="err" id="pwErr"></p>
+    <div class="acts"><button type="submit" class="pri">ورود</button><button type="button" data-close>انصراف</button></div>
+  </form>
+</div>
+
+<div class="modal" id="mItem" role="dialog" aria-modal="true" aria-labelledby="itT">
+  <form class="box" id="fItem">
+    <h4 id="itT">ویرایش آیتم</h4>
+    <label for="iN">نام آیتم</label><input type="text" id="iN" required>
+    <label for="iD">ترکیبات / توضیح</label><input type="text" id="iD">
+    <label for="iP">قیمت (هزار تومان)</label><input type="number" id="iP" inputmode="numeric" min="0" step="5" required>
+    <label for="iC">دسته</label><select id="iC"></select>
+    <label class="chk"><input type="checkbox" id="iO"> فعلاً ناموجوده</label>
+    <p class="err" id="itErr"></p>
+    <div class="acts"><button type="submit" class="pri">ذخیره</button><button type="button" data-close>انصراف</button></div>
+    <div class="acts" id="delRow"><button type="button" class="dng" id="iDel">حذف این آیتم</button></div>
+  </form>
+</div>
+
+<div class="modal" id="mData" role="dialog" aria-modal="true" aria-labelledby="dtT">
+  <div class="box">
+    <h4 id="dtT">داده‌های منو</h4>
+    <p class="hint">راه دستی: این متن رو کپی کن و جای محتوای فایل <b>menu.json</b> توی گیت‌هاب بذار، یا روی یه گوشی دیگه جای‌گذاری کن. راه اصلی دکمه‌ی «انتشار برای همه» است.</p>
+    <label for="dTx">متن داده‌ها (JSON)</label>
+    <textarea id="dTx" spellcheck="false"></textarea>
+    <p class="err" id="dErr"></p>
+    <div class="acts"><button type="button" class="pri" id="dCopy">کپی</button><button type="button" id="dApply">اعمال متن جای‌گذاری‌شده</button></div>
+    <div class="acts"><button type="button" class="dng" id="dReset">برگشت به منوی اصلی</button><button type="button" data-close>بستن</button></div>
+  </div>
+</div>
+
+<div class="abar" id="abar"><b id="aState"></b><button id="aPub">انتشار برای همه</button><button id="aOut">خروج</button></div>
+
+<div class="modal" id="mGh" role="dialog" aria-modal="true" aria-labelledby="ghT">
+  <form class="box" id="fGh">
+    <h4 id="ghT">اتصال به گیت‌هاب</h4>
+    <p class="hint">این بخش فقط برای راه‌اندازیه. منو توی فایل menu.json همین ریپو ذخیره می‌شه.</p>
+    <label for="gO">نام کاربری گیت‌هاب</label><input type="text" id="gO" dir="ltr" autocapitalize="off" spellcheck="false">
+    <label for="gR">نام ریپو</label><input type="text" id="gR" dir="ltr" autocapitalize="off" spellcheck="false">
+    <label for="gB">شاخه (branch)</label><input type="text" id="gB" dir="ltr" autocapitalize="off" spellcheck="false" placeholder="main">
+    <label for="gT">توکن (Fine-grained, Contents: Read and write)</label><input type="password" id="gT" dir="ltr" autocomplete="off" spellcheck="false">
+    <p class="err" id="gErr"></p>
+    <div class="acts"><button type="submit" class="pri">ذخیره</button><button type="button" data-close>انصراف</button></div>
+    <div class="acts"><button type="button" class="dng" id="gForget">پاک کردن توکن از این گوشی</button></div>
+    <hr class="sep">
+    <h4 class="h5">قفل کردن توکن با رمز (فقط یک بار)</h4>
+    <p class="hint">توکن بالا با این رمز رمزنگاری می‌شه و توی ریپو ذخیره می‌شه. از این به بعد هر گوشی فقط با همین رمز وارد می‌شه و می‌تونه منتشر کنه؛ توکن دیگه لازم نیست. رمز به حروف بزرگ و کوچیک حساسه. قوی بذارش: حداقل ۱۰ کاراکتر، ترکیب حرف و عدد.</p>
+    <label for="lP">رمز جدید</label><input type="password" id="lP" dir="ltr" autocomplete="new-password">
+    <label for="lP2">تکرار رمز</label><input type="password" id="lP2" dir="ltr" autocomplete="new-password">
+    <p class="err" id="lErr"></p>
+    <div class="acts"><button type="button" class="pri" id="lGo">ساخت قفل و ذخیره روی گیت‌هاب</button></div>
+  </form>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PASS='caprice',KEY='caprice-menu-v1',AKEY='caprice-admin';
+const store={get(k,s){try{return(s?sessionStorage:localStorage).getItem(k)}catch(e){return null}},set(k,v,s){try{(s?sessionStorage:localStorage).setItem(k,v)}catch(e){}},del(k,s){try{(s?sessionStorage:localStorage).removeItem(k)}catch(e){}}};
+
+/* ---------- DATA (from CAPRICE CAFE MENU, final 7) ---------- */
+const I=(n,d,p)=>({n,d,p,off:false});
+const DEFAULT=[
+ {id:'hot-coffee',t:'قهوه‌های گرم',en:'Hot Coffee',tone:'hot',items:[
+  I('اسپرسو سینگل','قهوه آسیاب‌شده، آب',130),I('اسپرسو دبل','قهوه آسیاب‌شده، آب',160),I('آمریکانو','اسپرسو، آب داغ',180),
+  I('لته','اسپرسو، شیر بخارداده‌شده',220),I('کورتادو','اسپرسو و شیر بخارداده‌شده با نسبت یک به یک',200),
+  I('لته فندق','اسپرسو، شیر، سیروپ فندق',240),I('لته وانیل','اسپرسو، شیر، سیروپ وانیل',240),I('لته دارچین','اسپرسو، شیر، دارچین',240),
+  I('لته نارگیل','اسپرسو، شیر، سیروپ نارگیل',240),I('لته لوتوس','اسپرسو، شیر، کرم یا سیروپ لوتوس',240),I('لته زعفران','اسپرسو، شیر، زعفران',270),
+  I('موکا','اسپرسو، شیر، شکلات',240),I('کارامل ماکیاتو','اسپرسو، شیر، سیروپ و سس کارامل',240),I('کاپوچینو کلاسیک','اسپرسو، شیر، فوم شیر',230),
+  I('کافی میکس اسپشیال','قهوه فوری، شیر یا کریمر، شکر',230),I('دالگونا اسپشیال','قهوه فوری، شکر، آب، شیر',270),
+  I('قهوه ترک','قهوه ترک آسیاب‌شده، آب',200),I('قهوه یونانی','ترکیب قهوه ترک و شیر داغ',230)]},
+ {id:'iced-coffee',t:'قهوه‌های سرد',en:'Iced Coffee',tone:'cold',items:[
+  I('آیس آمریکانو','اسپرسو، آب سرد، یخ',190),I('آیس لته','اسپرسو، شیر سرد، یخ',230),I('آیس لته فندق','اسپرسو، شیر سرد، سیروپ فندق، یخ',250),
+  I('آیس لته وانیل','اسپرسو، شیر سرد، سیروپ وانیل، یخ',250),I('آیس لته دارچین','اسپرسو، شیر سرد، دارچین، یخ',250),I('آیس لته نارگیل','اسپرسو، شیر سرد، سیروپ نارگیل، یخ',250),
+  I('آیس لته زعفران','اسپرسو، شیر سرد، زعفران، یخ',280),I('آیس کارامل ماکیاتو','اسپرسو، شیر سرد، کارامل، یخ',250),I('آیس موکا','اسپرسو، شیر سرد، شکلات، یخ',250),
+  I('آیس لته لوتوس','اسپرسو، شیر سرد، کرم یا سیروپ لوتوس، یخ',250),I('آفوگاتو','اسپرسو، بستنی وانیلی',300)]},
+ {id:'hot-drinks',t:'نوشیدنی‌های گرم',en:'Hot Drinks',tone:'hot',items:[
+  I('هات چاکلت','شکلات، شیر',220),I('وایت چاکلت','شکلات سفید، شیر',220),I('پینک چاکلت','شکلات سفید، شیر، طعم‌دهنده توت‌فرنگی',230),
+  I('چای ماسالا','پودر ماسالا و شیر داغ',230),I('چای کرک','پودر کرک و شیر داغ',220),I('هات پستوچینو','پودر پسته و شیر داغ',300)]},
+ {id:'cold-drinks',t:'نوشیدنی‌های سرد',en:'Cold Drinks',tone:'cold',items:[
+  I('آیس چاکلت','شکلات، شیر سرد، یخ',230),I('آیس بلو هاوایی','سیروپ بلو، آب‌لیمو، سودا یا آب، یخ',210),I('موهیتو مخصوص','نعناع، لیموترش، شکر، سودا، یخ',220),
+  I('رد موهیتو','نعناع، لیموترش، سیروپ توت‌قرمز، سودا، یخ',230),I('لیموناد مخصوص','آب‌لیمو، شکر، آب، یخ',210),I('پینوکولادا','آناناس، نارگیل، شیر یا آب‌میوه، یخ',220),
+  I('مولتی فروت','ترکیب آب‌میوه‌ها، یخ',200),I('چری بری','آلبالو، بری‌ها، یخ',210),I('رد پشن فروت','پشن‌فروت، سیروپ قرمز، آب، یخ',210),I('بلو پشن فروت','پشن‌فروت، سیروپ بلو، آب، یخ',210)]},
+ {id:'shakes',t:'شیک و اسموتی',en:'Shakes & Smoothies',tone:'cold',items:[
+  I('شیک موز شکلات','موز، شیر، شکلات، بستنی',350),I('شیک موز بادام زمینی','موز، شیر، کره بادام‌زمینی، بستنی',380)]},
+ {id:'tea',t:'چای و دمنوش',en:'Tea & Infusions',tone:'hot',items:[
+  I('چای سیاه','چای سیاه، آب جوش',100),I('چای دارچین','چای، دارچین، آب جوش',200),I('چای زعفران','چای، زعفران، آب جوش',200),I('چای سبز','چای سبز، آب جوش',220),
+  I('دمنوش آرامش','ترکیب گیاهان آرام‌بخش، آب جوش',220),I('دمنوش سرماخوردگی','ترکیب گیاهان معطر، آب جوش',220),
+  I('دمنوش به‌لیمو بهارنارنج','به‌لیمو، بهارنارنج، آب جوش',220),I('دمنوش گل گاوزبان بهارنارنج','گل گاوزبان، بهارنارنج، آب جوش',220)]},
+ {id:'food',t:'غذا',en:'Food',tone:'hot',items:[I('سیب‌زمینی ساده','سیب‌زمینی، نمک، ادویه',350)]}
+];
+const clone=o=>JSON.parse(JSON.stringify(o));
+function valid(d){return Array.isArray(d)&&d.length&&d.every(c=>c&&typeof c.t==='string'&&Array.isArray(c.items)&&c.items.every(i=>i&&typeof i.n==='string'&&Number.isFinite(+i.p)));}
+function norm(d){return d.map((c,k)=>({id:String(c.id||'c'+k).replace(/[^\w-]/g,'')||'c'+k,t:String(c.t),en:String(c.en||''),tone:c.tone==='cold'?'cold':'hot',items:c.items.map(i=>({n:String(i.n),d:String(i.d||''),p:Math.max(0,Math.round(+i.p)),off:!!i.off}))}));}
+/* pub = what every customer sees (menu.json on GitHub); draft = unpublished edits on the admin's device */
+let pub=clone(DEFAULT),draft=null,data;
+{const raw=store.get(KEY);if(raw){try{const d=JSON.parse(raw);if(valid(d))draft=norm(d)}catch(e){}}}
+let admin=store.get(AKEY,true)==='1';
+function useData(){data=admin?(draft||clone(pub)):pub;}
+const save=()=>{draft=data;store.set(KEY,JSON.stringify(draft));};
+useData();
+
+/* ---------- RENDER ---------- */
+const card=(it,c,k)=>`<article class="card${it.off?' na':''}"><div class="nm">${esc(it.n)}${it.off?'<span class="tag">ناموجود</span>':''}</div><div class="pr">${fa(it.p)}<small>هزار تومان</small></div><div class="ds">${esc(it.d)}</div><div class="ed"><button data-ed="${c}:${k}">ویرایش</button><button data-tg="${c}:${k}">${it.off?'موجود شد':'ناموجود'}</button></div></article>`;
+function render(){
+ document.body.classList.toggle('admin',admin);
+ $('#menu').innerHTML=data.map((c,ci)=>`<section class="sec" id="${esc(c.id)}"><div class="sh ${c.tone}"><h2>${esc(c.t)}</h2><span>${esc(c.en)}</span></div>${c.items.length?c.items.map((it,k)=>card(it,ci,k)).join(''):'<p class="empty">هنوز آیتمی در این دسته نیست.</p>'}<button class="add" data-add="${ci}">+ افزودن آیتم به ${esc(c.t)}</button></section>`).join('');
+ $('#chips').innerHTML=data.map(c=>`<a href="#${esc(c.id)}" data-id="${esc(c.id)}">${esc(c.t)}</a>`).join('');
+ $('#dlinks').innerHTML=data.map(c=>`<a href="#${esc(c.id)}" data-nav>${esc(c.t)} <small>${fa(c.items.length)} آیتم</small></a>`).join('');
+ $('#dadmin').innerHTML=admin?'<button class="li" id="dGh">تنظیمات اتصال گیت‌هاب</button><button class="li" id="dData">داده‌ها (کپی / جای‌گذاری)</button><button class="li lock" id="dOut">خروج از حالت ویرایش</button>':'<button class="li lock" id="dIn">ورود مدیر برای ویرایش 🔒</button>';
+ $('#aState').textContent=draft?'تغییرات منتشرنشده داری':'همه‌چیز منتشر شده';$('#aPub').classList.toggle('hot',!!draft);
+ $('#iC').innerHTML=data.map((c,i)=>`<option value="${i}">${esc(c.t)}</option>`).join('');
+ observe();requestAnimationFrame(marks);
+}
+
+/* ---------- ACTIVE CHIP ---------- */
+const chips=$('#chips');let act='',io=null;
+function observe(){if(io)io.disconnect();act='';
+ io=new IntersectionObserver(es=>{es.forEach(e=>{if(!e.isIntersecting||e.target.id===act)return;act=e.target.id;
+  chips.querySelectorAll('a').forEach(a=>{const on=a.dataset.id===act;a.classList.toggle('on',on);
+   if(on){const d=a.getBoundingClientRect(),c=chips.getBoundingClientRect();chips.scrollBy({left:(d.left+d.width/2)-(c.left+c.width/2),behavior:'smooth'})}})})},{rootMargin:'-40% 0px -55% 0px'});
+ document.querySelectorAll('.sec').forEach(s=>io.observe(s));}
+
+/* ---------- SCROLL RAIL ---------- */
+const rail=$('#rail'),th=$('#thumb');let thH=40,R=1,M=1;
+function upd(){th.style.transform=`translateY(${(M>0?scrollY/M:0)*(R-thH)}px)`;}
+function marks(){rail.querySelectorAll('.mk').forEach(m=>m.remove());const H=document.documentElement.scrollHeight;R=rail.clientHeight;M=Math.max(1,H-innerHeight);thH=Math.max(36,R*innerHeight/H);th.style.height=thH+'px';
+ document.querySelectorAll('.sec').forEach(s=>{const d=document.createElement('div');d.className='mk';d.style.top=(Math.min(1,Math.max(0,(s.offsetTop-60)/M))*(R-6))+'px';rail.appendChild(d)});upd();}
+let drag=false;
+function seek(y){const r=rail.getBoundingClientRect();const k=Math.min(1,Math.max(0,(y-r.top-thH/2)/(r.height-thH)));scrollTo({top:k*M,behavior:'instant'});}
+rail.addEventListener('pointerdown',e=>{drag=true;rail.setPointerCapture(e.pointerId);seek(e.clientY)});
+rail.addEventListener('pointermove',e=>{if(drag)seek(e.clientY)});
+rail.addEventListener('pointerup',()=>drag=false);rail.addEventListener('pointercancel',()=>drag=false);
+let tick=false;addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(()=>{tick=false;upd()})}},{passive:true});
+const ro=new ResizeObserver(marks);ro.observe(document.body);document.fonts&&document.fonts.ready.then(marks);
+const hio=new IntersectionObserver(([e])=>{$('.hero').classList.toggle('still',!e.isIntersecting);$('#up').classList.toggle('on',!e.isIntersecting);});hio.observe($('.hero'));
+$('#up').addEventListener('click',()=>scrollTo({top:0}));
+
+/* ---------- DRAWER, MODALS, TOAST ---------- */
+const drawer=$('#drawer'),scrim=$('#scrim');
+const openD=on=>{drawer.classList.toggle('on',on);scrim.classList.toggle('on',on);};
+$('#burger').addEventListener('click',()=>openD(true));$('#dx').addEventListener('click',()=>openD(false));scrim.addEventListener('click',()=>openD(false));
+const openM=(id,on)=>{$(id).classList.toggle('on',on);};
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))m.classList.remove('on');}));
+addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelectorAll('.modal.on').forEach(m=>m.classList.remove('on'));openD(false);}});
+let tt;const toast=(t,ms)=>{const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),ms||2000);};
+
+/* ---------- LOGIN ---------- */
+function login(){openD(false);$('#pw').value='';$('#pwErr').textContent='';openM('#mLogin',true);setTimeout(()=>$('#pw').focus(),50);}
+function logout(){admin=false;store.del(AKEY,true);store.del(SKEY,true);openD(false);useData();render();toast('از حالت ویرایش خارج شدی');}
+/* if auth.json exists, the password must unlock it (and it gives the GitHub token); otherwise the demo password works */
+$('#fLogin').addEventListener('submit',async e=>{e.preventDefault();const pw=$('#pw').value,btn=$('#fLogin .pri');
+ btn.disabled=true;btn.textContent='در حال بررسی…';$('#pwErr').textContent='';
+ let a=null,ok=false;try{const r=await fetch('auth.json?t='+Date.now(),{cache:'no-store'});if(r.ok)a=await r.json();}catch(x){}
+ if(a&&a.ct){try{const g=await unlock(a,pw);store.set(SKEY,JSON.stringify(g),true);ok=true;}catch(x){}}
+ else ok=pw.trim().toLowerCase()===PASS;
+ btn.disabled=false;btn.textContent='ورود';
+ if(ok){admin=true;store.set(AKEY,'1',true);openM('#mLogin',false);useData();render();toast('خوش اومدی! حالت ویرایش فعاله');}
+ else{$('#pwErr').textContent='رمز اشتباهه، دوباره امتحان کن.';$('#pw').select();}});
+$('#dadmin').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='dIn')login();if(b.id==='dOut')logout();if(b.id==='dData'){openD(false);openData();}if(b.id==='dGh'){openD(false);openGh();}});
+$('#dlinks').addEventListener('click',e=>{if(e.target.closest('[data-nav]'))openD(false);});
+$('#aOut').addEventListener('click',logout);$('#aPub').addEventListener('click',publish);
+
+/* ---------- ITEM EDITOR ---------- */
+let cur=null,delArm=false;
+function openItem(ci,k){cur={ci,k};delArm=false;$('#iDel').textContent='حذف این آیتم';
+ const it=k===null?{n:'',d:'',p:'',off:false}:data[ci].items[k];
+ $('#itT').textContent=k===null?'افزودن آیتم جدید':'ویرایش آیتم';$('#iN').value=it.n;$('#iD').value=it.d;$('#iP').value=it.p;$('#iC').value=ci;$('#iO').checked=it.off;
+ $('#delRow').style.display=k===null?'none':'flex';$('#itErr').textContent='';openM('#mItem',true);setTimeout(()=>$('#iN').focus(),50);}
+$('#menu').addEventListener('click',e=>{if(!admin)return;const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.add!==undefined)openItem(+b.dataset.add,null);
+ if(b.dataset.ed){const[c,k]=b.dataset.ed.split(':').map(Number);openItem(c,k);}
+ if(b.dataset.tg){const[c,k]=b.dataset.tg.split(':').map(Number);const it=data[c].items[k];it.off=!it.off;save();render();toast(it.off?`${it.n} ناموجود شد`:`${it.n} موجود شد`);}});
+$('#fItem').addEventListener('submit',e=>{e.preventDefault();
+ const n=$('#iN').value.trim(),d=$('#iD').value.trim(),p=Math.round(+$('#iP').value),to=+$('#iC').value;
+ if(!n){$('#itErr').textContent='نام آیتم رو بنویس.';return;}
+ if(!Number.isFinite(p)||p<0||$('#iP').value===''){$('#itErr').textContent='قیمت درست نیست.';return;}
+ const it={n,d,p,off:$('#iO').checked};
+ if(cur.k===null)data[to].items.push(it);
+ else if(to===cur.ci)data[cur.ci].items[cur.k]=it;
+ else{data[cur.ci].items.splice(cur.k,1);data[to].items.push(it);}
+ save();openM('#mItem',false);render();toast(cur.k===null?'آیتم اضافه شد':'ذخیره شد');});
+$('#iDel').addEventListener('click',()=>{if(!delArm){delArm=true;$('#iDel').textContent='مطمئنی؟ دوباره بزن تا حذف بشه';return;}
+ const n=data[cur.ci].items[cur.k].n;data[cur.ci].items.splice(cur.k,1);save();openM('#mItem',false);render();toast(`${n} حذف شد`);});
+
+/* ---------- DATA: copy / paste / reset ---------- */
+let rstArm=false;
+function openData(){$('#dTx').value=JSON.stringify(data,null,1);$('#dErr').textContent='';rstArm=false;$('#dReset').textContent='دور ریختن تغییرات منتشرنشده';openM('#mData',true);}
+$('#dCopy').addEventListener('click',async()=>{const t=$('#dTx').value;try{await navigator.clipboard.writeText(t);toast('کپی شد');}catch(e){$('#dTx').focus();$('#dTx').select();$('#dErr').textContent='کپی خودکار مجاز نبود؛ متن انتخاب شد، خودت کپی کن.';}});
+$('#dApply').addEventListener('click',()=>{try{const d=JSON.parse($('#dTx').value);if(!valid(d))throw 0;data=norm(d);save();openM('#mData',false);render();toast('منو به‌روز شد');}catch(e){$('#dErr').textContent='این متن داده‌ی منو نیست یا ناقصه.';}});
+$('#dReset').addEventListener('click',()=>{if(!rstArm){rstArm=true;$('#dReset').textContent='تغییرات منتشرنشده پاک می‌شه — دوباره بزن';return;}
+ store.del(KEY);draft=null;useData();openM('#mData',false);render();toast('برگشت به نسخه‌ی منتشرشده');});
+
+/* ---------- GITHUB AS DATABASE ---------- */
+const GKEY='caprice-gh',SKEY='caprice-sess';
+function ghLocal(){let g={};try{g=JSON.parse(store.get(GKEY)||'{}')}catch(e){}
+ if(!g.owner&&/\.github\.io$/.test(location.hostname)){g.owner=location.hostname.split('.')[0];g.repo=location.pathname.split('/')[1]||g.owner+'.github.io';}
+ return{owner:g.owner||'',repo:g.repo||'',branch:g.branch||'main',token:g.token||''};}
+function gh(){try{const s=JSON.parse(store.get(SKEY,true)||'null');if(s&&s.token)return s;}catch(e){}return ghLocal();}
+function openGh(){const g=ghLocal();$('#gO').value=g.owner;$('#gR').value=g.repo;$('#gB').value=g.branch;$('#gT').value=g.token;['#gErr','#lErr'].forEach(i=>$(i).textContent='');$('#lP').value=$('#lP2').value='';openM('#mGh',true);}
+const formGh=()=>({owner:$('#gO').value.trim(),repo:$('#gR').value.trim(),branch:$('#gB').value.trim()||'main',token:$('#gT').value.trim()});
+$('#fGh').addEventListener('submit',e=>{e.preventDefault();const g=formGh();
+ if(!g.owner||!g.repo||!g.token){$('#gErr').textContent='نام کاربری، ریپو و توکن لازمه.';return;}
+ store.set(GKEY,JSON.stringify(g));openM('#mGh',false);toast('اتصال ذخیره شد');});
+$('#gForget').addEventListener('click',()=>{store.del(GKEY);store.del(SKEY,true);openM('#mGh',false);toast('توکن از این گوشی پاک شد');});
+const b64=str=>{const u=new TextEncoder().encode(str);let x='';for(let i=0;i<u.length;i+=8192)x+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(x);};
+const ghErr=e=>({401:'توکن نامعتبره یا منقضی شده',403:'توکن اجازه‌ی نوشتن روی این ریپو رو نداره',404:'ریپو یا شاخه پیدا نشد',409:'تداخل پیش اومد؛ دوباره بزن',422:'اطلاعات ارسالی ناقصه'})[e]||'اتصال به گیت‌هاب برقرار نشد';
+async function putFile(path,text,msg,g){
+ const url=`https://api.github.com/repos/${encodeURIComponent(g.owner)}/${encodeURIComponent(g.repo)}/contents/${path}`;
+ const H={Authorization:'Bearer '+g.token,Accept:'application/vnd.github+json'};
+ let sha;const r=await fetch(url+'?ref='+encodeURIComponent(g.branch)+'&t='+Date.now(),{headers:H,cache:'no-store'});
+ if(r.ok)sha=(await r.json()).sha;else if(r.status!==404)throw r.status;
+ const body={message:msg,content:b64(text),branch:g.branch};if(sha)body.sha=sha;
+ const p=await fetch(url,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},H),body:JSON.stringify(body)});
+ if(!p.ok)throw p.status;}
+
+/* token locked with the password: PBKDF2-SHA256 (600k) -> AES-GCM 256 */
+const te=new TextEncoder(),td=new TextDecoder();
+const u2b=b=>{const u=new Uint8Array(b);let x='';for(const c of u)x+=String.fromCharCode(c);return btoa(x);};
+const b2u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function dkey(pw,salt,it){if(!(window.crypto&&crypto.subtle))throw 'nocrypto';
+ const k=await crypto.subtle.importKey('raw',te.encode(pw),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:it,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+async function lock(obj,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),it=600000;
+ const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await dkey(pw,salt,it),te.encode(JSON.stringify(obj)));
+ return{v:1,kdf:'PBKDF2-SHA256',it,salt:u2b(salt),iv:u2b(iv),ct:u2b(ct)};}
+async function unlock(a,pw){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b2u(a.iv)},await dkey(pw,b2u(a.salt),a.it),b2u(a.ct));
+ const g=JSON.parse(td.decode(pt));if(!g.token)throw 'bad';return g;}
+$('#lGo').addEventListener('click',async()=>{const g=formGh(),p1=$('#lP').value,p2=$('#lP2').value,er=$('#lErr'),btn=$('#lGo');
+ if(!g.owner||!g.repo||!g.token){er.textContent='اول نام کاربری، ریپو و توکن رو بالا وارد کن.';return;}
+ if(p1.length<8){er.textContent='رمز حداقل ۸ کاراکتر باشه؛ ۱۰ به بالا بهتره.';return;}
+ if(p1!==p2){er.textContent='تکرار رمز یکی نیست.';return;}
+ er.textContent='';btn.disabled=true;btn.textContent='در حال قفل کردن…';
+ try{const a=await lock(g,p1);await putFile('auth.json',JSON.stringify(a,null,1),'قفل رمز مدیر منو',g);
+  store.set(SKEY,JSON.stringify(g),true);store.del(GKEY);openM('#mGh',false);
+  toast('قفل ساخته شد ✓ از این به بعد فقط رمز جدید لازمه (تا ۱ تا ۲ دقیقه‌ی دیگه فعال می‌شه)',6000);}
+ catch(e){er.textContent=e==='nocrypto'?'این مرورگر رمزنگاری رو پشتیبانی نمی‌کنه؛ صفحه رو از آدرس https باز کن.':ghErr(e);}
+ btn.disabled=false;btn.textContent='ساخت قفل و ذخیره روی گیت‌هاب';});
+
+let busy=false;
+async function publish(){if(busy)return;const g=gh();
+ if(!g.owner||!g.repo||!g.token){openGh();toast('اول اتصال گیت‌هاب رو تنظیم کن',3000);return;}
+ busy=true;const btn=$('#aPub');btn.disabled=true;btn.textContent='در حال انتشار…';
+ try{await putFile('menu.json',JSON.stringify(data,null,1),'به‌روزرسانی منو',g);
+  pub=clone(data);draft=null;store.del(KEY);useData();render();toast('منتشر شد ✓ تا ۱ تا ۲ دقیقه‌ی دیگه برای همه نمایش داده می‌شه',4500);
+ }catch(e){toast(ghErr(e),4500);}
+ busy=false;btn.disabled=false;btn.textContent='انتشار برای همه';}
+
+render();
+/* the published menu: menu.json beside the page, written by the publish button */
+fetch('menu.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&valid(d)){pub=norm(d);useData();render();}}).catch(()=>{});
+}
+</script>
+</body>
+</html>
