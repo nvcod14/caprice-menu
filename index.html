@@ -87,6 +87,12 @@ main{max-width:640px;margin:0 auto;padding:12px max(5vw,16px) 40px;padding-inlin
 .ed button,.add{border:1px solid var(--line);background:rgba(0,0,0,.2);border-radius:10px;padding:7px 14px;font-size:14px;min-height:40px}
 .add{display:none;width:100%;border-style:dashed;margin-bottom:8px;font-weight:700}
 .admin .add{display:block}
+.cated{display:none;margin-inline-start:auto;border:1px solid rgba(243,227,199,.35);background:rgba(0,0,0,.2);border-radius:9px;padding:4px 12px;font-size:13px;min-height:34px;white-space:nowrap}
+.admin .cated{display:inline-block}.admin .sh span{display:none}
+.addcat{display:none;width:100%;margin-top:30px;border:2px dashed var(--gold);background:transparent;color:var(--gold);border-radius:14px;padding:14px;font-weight:800;font-size:16px}
+.admin .addcat{display:block}
+.tones{display:flex;gap:8px}.tones label{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;margin:0;padding:10px;border-radius:10px;border:1px solid var(--line);color:var(--cr)}
+.tones .t1{background:var(--g3)}.tones .t2{background:var(--br)}.tones input{width:18px;height:18px}
 .empty{color:var(--mut);font-size:14px;text-align:center;padding:10px}
 </style>
 <main id="menu"></main>
@@ -176,6 +182,20 @@ main{max-width:640px;margin:0 auto;padding:12px max(5vw,16px) 40px;padding-inlin
   </form>
 </div>
 
+<div class="modal" id="mCat" role="dialog" aria-modal="true" aria-labelledby="ctT">
+  <form class="box" id="fCat">
+    <h4 id="ctT">دسته‌ی جدید</h4>
+    <label for="cN">اسم دسته (فارسی)</label><input type="text" id="cN" required placeholder="مثلاً کیک و دسر">
+    <label for="cE">اسم انگلیسی (اختیاری)</label><input type="text" id="cE" dir="ltr" placeholder="Cakes &amp; Desserts">
+    <label>رنگ نوار دسته</label>
+    <div class="tones"><label class="t1"><input type="radio" name="tone" value="hot" checked> سبز</label><label class="t2"><input type="radio" name="tone" value="cold"> قهوه‌ای</label></div>
+    <p class="err" id="ctErr"></p>
+    <div class="acts"><button type="submit" class="pri">ذخیره</button><button type="button" data-close>انصراف</button></div>
+    <div class="acts" id="cMove"><button type="button" id="cUp">↑ بالاتر</button><button type="button" id="cDown">↓ پایین‌تر</button></div>
+    <div class="acts" id="cDelRow"><button type="button" class="dng" id="cDel">حذف این دسته</button></div>
+  </form>
+</div>
+
 <div class="modal" id="mData" role="dialog" aria-modal="true" aria-labelledby="dtT">
   <div class="box">
     <h4 id="dtT">داده‌های منو</h4>
@@ -253,7 +273,7 @@ const DEFAULT=[
 ];
 const clone=o=>JSON.parse(JSON.stringify(o));
 function valid(d){return Array.isArray(d)&&d.length&&d.every(c=>c&&typeof c.t==='string'&&Array.isArray(c.items)&&c.items.every(i=>i&&typeof i.n==='string'&&Number.isFinite(+i.p)));}
-function norm(d){return d.map((c,k)=>({id:String(c.id||'c'+k).replace(/[^\w-]/g,'')||'c'+k,t:String(c.t),en:String(c.en||''),tone:c.tone==='cold'?'cold':'hot',items:c.items.map(i=>({n:String(i.n),d:String(i.d||''),p:Math.max(0,Math.round(+i.p)),off:!!i.off}))}));}
+function norm(d){const seen=new Set();return d.map((c,k)=>{let id=String(c.id||'c'+k).replace(/[^\w-]/g,'')||'c'+k;while(seen.has(id))id+='-'+k;seen.add(id);return{id,t:String(c.t),en:String(c.en||''),tone:c.tone==='cold'?'cold':'hot',items:c.items.map(i=>({n:String(i.n),d:String(i.d||''),p:Math.max(0,Math.round(+i.p)),off:!!i.off}))}});}
 /* pub = what every customer sees (menu.json on GitHub); draft = unpublished edits on the admin's device */
 let pub=clone(DEFAULT),draft=null,data;
 {const raw=store.get(KEY);if(raw){try{const d=JSON.parse(raw);if(valid(d))draft=norm(d)}catch(e){}}}
@@ -264,11 +284,12 @@ useData();
 
 /* ---------- RENDER ---------- */
 const card=(it,c,k)=>`<article class="card${it.off?' na':''}"><div class="nm">${esc(it.n)}${it.off?'<span class="tag">ناموجود</span>':''}</div><div class="pr">${fa(it.p)}<small>هزار تومان</small></div><div class="ds">${esc(it.d)}</div><div class="ed"><button data-ed="${c}:${k}">ویرایش</button><button data-tg="${c}:${k}">${it.off?'موجود شد':'ناموجود'}</button></div></article>`;
+const shown=c=>admin||c.items.length>0;  /* customers never see an empty category */
 function render(){
  document.body.classList.toggle('admin',admin);
- $('#menu').innerHTML=data.map((c,ci)=>`<section class="sec" id="${esc(c.id)}"><div class="sh ${c.tone}"><h2>${esc(c.t)}</h2><span>${esc(c.en)}</span></div>${c.items.length?c.items.map((it,k)=>card(it,ci,k)).join(''):'<p class="empty">هنوز آیتمی در این دسته نیست.</p>'}<button class="add" data-add="${ci}">+ افزودن آیتم به ${esc(c.t)}</button></section>`).join('');
- $('#chips').innerHTML=data.map(c=>`<a href="#${esc(c.id)}" data-id="${esc(c.id)}">${esc(c.t)}</a>`).join('');
- $('#dlinks').innerHTML=data.map(c=>`<a href="#${esc(c.id)}" data-nav>${esc(c.t)} <small>${fa(c.items.length)} آیتم</small></a>`).join('');
+ $('#menu').innerHTML=data.map((c,ci)=>shown(c)?`<section class="sec" id="${esc(c.id)}"><div class="sh ${c.tone}"><h2>${esc(c.t)}</h2><span>${esc(c.en)}</span><button class="cated" data-cat="${ci}">ویرایش دسته</button></div>${c.items.length?c.items.map((it,k)=>card(it,ci,k)).join(''):'<p class="empty">این دسته هنوز خالیه و تا آیتم نداشته باشه، مشتری‌ها نمی‌بیننش.</p>'}<button class="add" data-add="${ci}">+ افزودن آیتم به ${esc(c.t)}</button></section>`:'').join('')+'<button class="addcat" id="addCat">+ افزودن دسته‌ی جدید</button>';
+ $('#chips').innerHTML=data.filter(shown).map(c=>`<a href="#${esc(c.id)}" data-id="${esc(c.id)}">${esc(c.t)}</a>`).join('');
+ $('#dlinks').innerHTML=data.filter(shown).map(c=>`<a href="#${esc(c.id)}" data-nav>${esc(c.t)} <small>${fa(c.items.length)} آیتم</small></a>`).join('');
  $('#dadmin').innerHTML=admin?'<button class="li" id="dGh">تنظیمات اتصال گیت‌هاب</button><button class="li" id="dData">داده‌ها (کپی / جای‌گذاری)</button><button class="li lock" id="dOut">خروج از حالت ویرایش</button>':'<button class="li lock" id="dIn">ورود مدیر برای ویرایش 🔒</button>';
  $('#aState').textContent=draft?'تغییرات منتشرنشده داری':'همه‌چیز منتشر شده';$('#aPub').classList.toggle('hot',!!draft);
  $('#iC').innerHTML=data.map((c,i)=>`<option value="${i}">${esc(c.t)}</option>`).join('');
@@ -330,6 +351,8 @@ function openItem(ci,k){cur={ci,k};delArm=false;$('#iDel').textContent='حذف �
  $('#itT').textContent=k===null?'افزودن آیتم جدید':'ویرایش آیتم';$('#iN').value=it.n;$('#iD').value=it.d;$('#iP').value=it.p;$('#iC').value=ci;$('#iO').checked=it.off;
  $('#delRow').style.display=k===null?'none':'flex';$('#itErr').textContent='';openM('#mItem',true);setTimeout(()=>$('#iN').focus(),50);}
 $('#menu').addEventListener('click',e=>{if(!admin)return;const b=e.target.closest('button');if(!b)return;
+ if(b.id==='addCat')return openCat(null);
+ if(b.dataset.cat!==undefined)return openCat(+b.dataset.cat);
  if(b.dataset.add!==undefined)openItem(+b.dataset.add,null);
  if(b.dataset.ed){const[c,k]=b.dataset.ed.split(':').map(Number);openItem(c,k);}
  if(b.dataset.tg){const[c,k]=b.dataset.tg.split(':').map(Number);const it=data[c].items[k];it.off=!it.off;save();render();toast(it.off?`${it.n} ناموجود شد`:`${it.n} موجود شد`);}});
@@ -344,6 +367,28 @@ $('#fItem').addEventListener('submit',e=>{e.preventDefault();
  save();openM('#mItem',false);render();toast(cur.k===null?'آیتم اضافه شد':'ذخیره شد');});
 $('#iDel').addEventListener('click',()=>{if(!delArm){delArm=true;$('#iDel').textContent='مطمئنی؟ دوباره بزن تا حذف بشه';return;}
  const n=data[cur.ci].items[cur.k].n;data[cur.ci].items.splice(cur.k,1);save();openM('#mItem',false);render();toast(`${n} حذف شد`);});
+
+/* ---------- CATEGORY EDITOR ---------- */
+let cc=null,cdArm=false;
+function openCat(ci){cc=ci;cdArm=false;const c=ci===null?{t:'',en:'',tone:'hot',items:[]}:data[ci];
+ $('#ctT').textContent=ci===null?'دسته‌ی جدید':'ویرایش دسته';$('#cN').value=c.t;$('#cE').value=c.en;
+ document.querySelector(`#fCat input[name=tone][value=${c.tone}]`).checked=true;
+ $('#cMove').style.display=$('#cDelRow').style.display=ci===null?'none':'flex';
+ $('#cDel').textContent=c.items.length?`حذف این دسته (با ${fa(c.items.length)} آیتمش)`:'حذف این دسته';
+ $('#ctErr').textContent='';openM('#mCat',true);setTimeout(()=>$('#cN').focus(),50);}
+$('#fCat').addEventListener('submit',e=>{e.preventDefault();const t=$('#cN').value.trim();
+ if(!t){$('#ctErr').textContent='اسم دسته رو بنویس.';return;}
+ const en=$('#cE').value.trim(),tone=document.querySelector('#fCat input[name=tone]:checked').value;
+ if(cc===null){data.push({id:'cat-'+Date.now().toString(36),t,en,tone,items:[]});}
+ else Object.assign(data[cc],{t,en,tone});
+ save();openM('#mCat',false);render();
+ if(cc===null){toast('دسته ساخته شد؛ حالا آیتم‌هاش رو اضافه کن',3000);const id=data[data.length-1].id;setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:'smooth'}),80);}
+ else toast('دسته ذخیره شد');});
+function moveCat(dir){const j=cc+dir;if(j<0||j>=data.length)return;[data[cc],data[j]]=[data[j],data[cc]];cc=j;save();render();toast(dir<0?'دسته رفت بالاتر':'دسته رفت پایین‌تر');}
+$('#cUp').addEventListener('click',()=>moveCat(-1));$('#cDown').addEventListener('click',()=>moveCat(1));
+$('#cDel').addEventListener('click',()=>{if(!cdArm){cdArm=true;$('#cDel').textContent='مطمئنی؟ دوباره بزن تا حذف بشه';return;}
+ if(data.length<=1){$('#ctErr').textContent='منو حداقل یه دسته لازم داره.';return;}
+ const t=data[cc].t;data.splice(cc,1);save();openM('#mCat',false);render();toast(`دسته‌ی ${t} حذف شد`);});
 
 /* ---------- DATA: copy / paste / reset ---------- */
 let rstArm=false;
